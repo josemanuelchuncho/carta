@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta Sellada con Amor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Georgia', serif;
+            padding: 20px;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 600px;
+            perspective: 1000px;
+        }
+
+        /* Carta cerrada */
+        .carta-cerrada {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5e6d3 0%, #e8d4b8 100%);
+            border-radius: 5px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            padding: 40px;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .carta-cerrada.abierta {
+            opacity: 0;
+            transform: rotateY(90deg) scale(0.8);
+            pointer-events: none;
+        }
+
+        /* Efecto líneas de carta */
+        .carta-cerrada::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 20px,
+                    rgba(150, 100, 80, 0.05) 20px,
+                    rgba(150, 100, 80, 0.05) 21px
+                );
+            pointer-events: none;
+            border-radius: 5px;
+        }
+
+        .carta-cerrada::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background: rgba(150, 100, 80, 0.1);
+            transform: translateX(-50%);
+        }
+
+        .sello {
+            position: relative;
+            z-index: 10;
+            font-size: 80px;
+            animation: selloFlotante 2s ease-in-out infinite;
+            filter: drop-shadow(0 5px 15px rgba(255, 105, 180, 0.5));
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .sello:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes selloFlotante {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        .texto-cerrada {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: rgba(150, 100, 80, 0.6);
+            font-size: 14px;
+            letter-spacing: 3px;
+            font-weight: 300;
+            text-transform: uppercase;
+            z-index: 5;
+        }
+
+        /* Carta abierta */
+        .carta-abierta {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fff8f0 0%, #ffe8d6 100%);
+            border-radius: 5px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            padding: 50px 40px;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-style: preserve-3d;
+            opacity: 0;
+            transform: rotateY(-90deg) scale(0.8);
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .carta-abierta.abierta {
+            opacity: 1;
+            transform: rotateY(0deg) scale(1);
+            pointer-events: auto;
+        }
+
+        .carta-abierta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 20px,
+                    rgba(150, 100, 80, 0.02) 20px,
+                    rgba(150, 100, 80, 0.02) 21px
+                );
+            pointer-events: none;
+            border-radius: 5px;
+        }
+
+        .encabezado {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .encabezado h1 {
+            font-size: 32px;
+            color: rgba(150, 100, 80, 0.8);
+            margin-bottom: 10px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .encabezado .corazon-abierta {
+            font-size: 40px;
+            animation: latidoAbierta 1.5s ease-in-out infinite;
+            display: inline-block;
+            filter: drop-shadow(0 2px 8px rgba(255, 105, 180, 0.4));
+        }
+
+        @keyframes latidoAbierta {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+
+        .contenido {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .contenido p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: rgba(100, 50, 80, 0.8);
+            margin-bottom: 20px;
+            text-align: justify;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .contenido p:first-line {
+            font-weight: 500;
+        }
+
+        .firma {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            font-size: 14px;
+            color: rgba(150, 100, 80, 0.6);
+            font-style: italic;
+            text-align: right;
+            z-index: 2;
+        }
+
+        .instrucciones {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(150, 100, 80, 0.5);
+            text-align: center;
+            animation: parpadeo 2s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        @keyframes parpadeo {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Decoración */
+        .decoracion {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .decoracion1 {
+            top: 15px;
+            left: 15px;
+            animation: flotar1 4s ease-in-out infinite;
+        }
+
+        .decoracion2 {
+            top: 15px;
+            right: 15px;
+            animation: flotar2 4s ease-in-out infinite;
+        }
+
+        .decoracion3 {
+            bottom: 15px;
+            left: 15px;
+            animation: flotar1 4s ease-in-out infinite reverse;
+        }
+
+        .decoracion4 {
+            bottom: 15px;
+            right: 15px;
+            animation: flotar2 4s ease-in-out infinite reverse;
+        }
+
+        @keyframes flotar1 {
+            0%, 100% {
+                transform: translateY(0px) rotateZ(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotateZ(10deg);
+            }
+        }
+
+        @keyframes flotar2 {
+            0%, 100% {
+                transform: translateY(0px) rotateZ(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotateZ(-10deg);
+            }
+        }
+
+        /* Scroll */
+        .carta-abierta::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .carta-abierta::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .carta-abierta::-webkit-scrollbar-thumb {
+            background: rgba(255, 105, 180, 0.4);
+            border-radius: 3px;
+        }
+
+        .carta-abierta::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 105, 180, 0.6);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                height: 500px;
+            }
+
+            .carta-cerrada,
+            .carta-abierta {
+                padding: 30px 20px;
+            }
+
+            .sello {
+                font-size: 60px;
+            }
+
+            .encabezado h1 {
+                font-size: 24px;
+            }
+
+            .contenido p {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Decoraciones -->
+        <div class="decoracion decoracion1">✨</div>
+        <div class="decoracion decoracion2">💫</div>
+        <div class="decoracion decoracion3">✨</div>
+        <div class="decoracion decoracion4">💫</div>
+
+        <!-- Carta Cerrada -->
+        <div class="carta-cerrada" id="cartaCerrada">
+            <div class="sello" id="sello">❤️</div>
+            <div class="texto-cerrada">Presiona para abrir</div>
+        </div>
+
+        <!-- Carta Abierta -->
+        <div class="carta-abierta" id="cartaAbierta">
+            <div class="encabezado">
+                <h1>Para Ti</h1>
+                <div class="corazon-abierta">❤️</div>
+            </div>
+
+            <div class="contenido">
+                <p>Tienes algo que no se puede copiar.</p>
+                <p>No sé si es tu vibra pero no pasas desapercibida.</p>
+                <p>Hay algo en ti que se queda incluso cuando no estás.</p>
+            </div>
+
+            <div class="firma">Con amor,<br>Jose M.</div>
+
+            <div class="instrucciones">Presiona el corazón nuevamente para cerrar</div>
+        </div>
+    </div>
+
+    <script>
+        const cartaCerrada = document.getElementById('cartaCerrada');
+        const cartaAbierta = document.getElementById('cartaAbierta');
+        const sello = document.getElementById('sello');
+        let abierta = false;
+
+        function toggleCarta() {
+            abierta = !abierta;
+
+            if (abierta) {
+                cartaCerrada.classList.add('abierta');
+                cartaAbierta.classList.add('abierta');
+            } else {
+                cartaCerrada.classList.remove('abierta');
+                cartaAbierta.classList.remove('abierta');
+            }
+        }
+
+        cartaCerrada.addEventListener('click', toggleCarta);
+        cartaAbierta.addEventListener('click', toggleCarta);
+        sello.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleCarta();
+        });
+    </script>
+</body>
+</html>
